@@ -5,13 +5,14 @@ sudo apt update
 sudo apt upgrade -y
 
 # Install Python dependencies
-sudo apt install -y python3-pip python3-dev libpq-dev nginx
+sudo apt install -y python3-pip python3-dev libpq-dev
 
 # Install supervisor for process management
 sudo apt install -y supervisor
 
-# Create project directory if it doesn't exist
-PROJECT_DIR="/www/wwwroot/$(hostname)/face-recognition"
+# Set your subdomain path (replace face.yourdomain.com with your actual subdomain)
+SUBDOMAIN="face.yourdomain.com"
+PROJECT_DIR="/www/wwwroot/$SUBDOMAIN"
 sudo mkdir -p $PROJECT_DIR
 cd $PROJECT_DIR
 
@@ -51,30 +52,8 @@ stdout_logfile=/var/log/face-recognition.out.log
 environment=PATH="/www/wwwroot/$(hostname)/face-recognition/venv/bin"
 EOL
 
-# Create Nginx configuration
-sudo cat > /www/server/panel/vhost/nginx/face-recognition.conf << EOL
-server {
-    listen 80;
-    server_name $(hostname);
-
-    location / {
-        proxy_pass http://127.0.0.1:8000;
-        proxy_set_header Host \$host;
-        proxy_set_header X-Real-IP \$remote_addr;
-        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto \$scheme;
-        proxy_set_header Upgrade \$http_upgrade;
-        proxy_set_header Connection "upgrade";
-    }
-
-    location /static {
-        alias /www/wwwroot/$(hostname)/face-recognition/static;
-    }
-
-    location /media {
-        alias /www/wwwroot/$(hostname)/face-recognition/media;
-    }
-}
+# We don't need to create Nginx configuration as it will be managed by aaPanel
+# Just ensure the supervisor configuration is correct for the proxy setup
 EOL
 
 # Reload supervisor and nginx
